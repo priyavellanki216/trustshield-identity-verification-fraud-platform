@@ -1,0 +1,3 @@
+package com.trustshield.application;
+import org.springframework.data.domain.*; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*;
+public interface ApplicationRepository extends JpaRepository<CustomerApplication,UUID> { boolean existsByEmailIgnoreCase(String email); long countByDeviceId(String deviceId); Page<CustomerApplication> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(String name,String email,Pageable page); Page<CustomerApplication> findByRiskCategoryIn(Collection<String> categories,Pageable page); long countByRiskCategoryIn(Collection<String> categories); long countByStatus(String status); }

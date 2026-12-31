@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: trustshield, POSTGRES_USER: trustshield, POSTGRES_PASSWORD: ${DB_PASSWORD:-trustshield_dev}}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U trustshield -d trustshield"], interval: 5s, timeout: 3s, retries: 15}
+    volumes: [trustshield-db:/var/lib/postgresql/data]
+  backend:
+    build: ./backend
+    environment: {DB_URL: jdbc:postgresql://db:5432/trustshield, DB_USER: trustshield, DB_PASSWORD: ${DB_PASSWORD:-trustshield_dev}}
+    ports: ["8080:8080"]
+    depends_on: {db: {condition: service_healthy}}
+  frontend:
+    build: ./frontend
+    ports: ["4200:80"]
+    depends_on: [backend]
+volumes: {trustshield-db: {}}
