@@ -1,6 +1,6 @@
 # Build and verification status
 
-Recorded 2027-01-01 in the Manus cloud sandbox on `feat/synthetic-verification-workflow`. Results describe the current local tree and use synthetic data only. Publication and CI results for this feature branch are pending.
+Recorded 2027-01-01 in the Manus cloud sandbox for `feat/synthetic-verification-workflow`. Results use synthetic data only. Publication evidence below is for feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2`; PR merge is still pending at the time of this update.
 
 ## Verified locally
 
@@ -9,16 +9,16 @@ Recorded 2027-01-01 in the Manus cloud sandbox on `feat/synthetic-verification-w
 - **Coverage:** JaCoCo analyzed 22 production classes. Whole backend: 255/273 lines (93.41%) and 45/58 branches (77.59%). `RiskEngine`: 27/27 lines and 22/22 branches (100%). Coverage measures execution, not correctness or decision quality.
 - **Verification API tests:** five H2-backed integration tests cover successful synthetic verification, identity mismatch, additional-verification retry/history, validation/authentication/state-transition errors, and simultaneous attempts. The concurrency case asserts that one request commits and the other receives 409, leaving one result.
 - **Frontend:** `cd frontend && npm test` — PASS, 4/4 component-class unit tests under headless Chromium. They test component logic and forms; they do not render the template or exercise browser workflows. `npm run build` — PASS. Production chunks total 234.39 kB raw and 61.34 kB estimated transfer.
-- **Dependency audit:** `npm audit` reports 37 findings: 2 low, 17 moderate, 15 high, and 3 critical. The audit does not pass a clean-dependency gate. The earlier recorded audit had 36 findings; the cause of the change has not been isolated. No forced or cross-major dependency upgrade was applied.
+- **Dependency audit:** `npm audit` reports 37 findings: 2 low, 17 moderate, 15 high, and 3 critical. The audit does not pass a clean-dependency gate. No forced or cross-major dependency upgrade was applied.
 - **PostgreSQL V4 upgrade and API smoke:** a disposable database started empty, was migrated through V3, and then upgraded by normal application startup to V4 with Hibernate schema validation enabled. Registration and synthetic application creation succeeded. A live two-request race returned one 200 and one 409; PostgreSQL stored one result for the raced application. The complete smoke run left two synthetic applications, two verification results, and four workflow audit events in the temporary database, which was discarded afterward.
 - **Earlier PostgreSQL/auth smoke:** the V1–V3 run recorded 16/16 assertions in `docs/API_SECURITY_SMOKE.md`. That run predates the current workflow and is not evidence for V4.
-- **Synthetic-data and secret handling:** all new test inputs were generated for this demonstration. No real identity provider, customer data, model accuracy, or cloud deployment was involved. A final source/credential scan is still required before publication.
+- **Synthetic-data and secret handling:** no real identity provider, customer data, model accuracy, or cloud deployment was involved. A prepublication scan of 28 changed/untracked files found no high-confidence private-key, AWS access-key, or GitHub-token patterns. Temporary credentials and the disposable database were cleaned up.
 
 ## Publication and remaining verification
 
-- **GitHub Actions:** not yet run for this feature branch. The previous `main` CI run predates the V4 verification implementation and cannot validate this branch.
-- **Branch and merge:** work is on the dedicated `feat/synthetic-verification-workflow` branch. No feature commit has been made or pushed yet.
-- **Fresh clone:** not yet run for the feature branch.
+- **GitHub Actions:** [feature push run 53092602824](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53092602824) passed both backend and frontend jobs for `6da5a6025c1443f08b1194f8e83be1608f2a59e2`. The pull-request-specific backend and frontend checks for [PR #1](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/pull/1) also passed.
+- **Branch and merge:** the remote `feat/synthetic-verification-workflow` SHA matched local commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2`. PR #1 targets `main`, has passing checks, and was mergeable; integration had not yet been performed when this report was updated.
+- **Fresh clone:** a new clone of the remote feature branch was checked out at `6da5a6025c1443f08b1194f8e83be1608f2a59e2`. `mvn -B verify` passed all 523 tests; `npm ci`, `npm test` (4/4), and `npm run build` passed. The production bundle was 234.39 kB raw / 61.34 kB estimated transfer. The install reported the same 37 npm audit findings.
 - **Browser acceptance:** component tests and production compilation pass. No end-to-end browser workflow or screenshot capture was performed.
 - **Docker/Compose:** not executed in this verification pass.
 - **Windows:** the environment is Linux; Windows commands are available in `docs/ENVIRONMENT.md`, but no Windows host was available.
@@ -41,9 +41,9 @@ Recorded 2027-01-01 in the Manus cloud sandbox on `feat/synthetic-verification-w
 | Frontend production build | PASS |
 | PostgreSQL V3-to-V4 migration and workflow smoke | PASS |
 | Clean frontend dependency audit | FAIL — 37 findings |
-| Feature-branch GitHub Actions | PENDING |
-| Fresh clone of feature branch | PENDING |
-| Feature branch push and fast-forward integration | PENDING |
+| Feature-branch GitHub Actions | PASS — backend and frontend |
+| Fresh clone of published feature SHA | PASS — backend and frontend |
+| PR #1 merge-preserving integration to `main` | PENDING |
 | Manual-review case management and configurable policies | NOT IMPLEMENTED |
 | Docker/Compose | NOT EXECUTED |
 | Browser end-to-end/screenshots | NOT EXECUTED |

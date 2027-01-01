@@ -40,8 +40,14 @@ The current branch completes the synthetic verification endpoint and its databas
 4. Complete the Angular routes and functional pages for application details, review queues, case investigation, decision history, audit, policies, and role administration.
 5. Add the specified Redis and durable asynchronous processing only with tests for cache failure, duplicate events, retries, worker restarts, and dead-letter recovery.
 6. Close authentication gaps, document the role matrix, and verify role-specific operations and sensitive-data handling.
-7. Run browser acceptance, Docker Compose, Windows, fresh-clone, CI, and authorized infrastructure checks. Add measured performance evidence only after running a controlled workload.
+7. Run browser acceptance, Docker Compose, Windows, and authorized infrastructure checks. Feature-branch CI and fresh-clone verification have passed; add measured performance evidence only after running a controlled workload.
 8. Review dependency advisories and choose a tested Angular/toolchain remediation.
+
+## Publication verification
+
+Feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` was pushed to `feat/synthetic-verification-workflow`, and the remote branch SHA matched. [GitHub Actions run 53092602824](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53092602824) passed its backend and frontend jobs. PR-specific backend and frontend checks also passed for [PR #1](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/pull/1).
+
+A new GitHub clone of the feature branch at that SHA passed `mvn -B verify` (523 tests), `npm ci`, `npm test` (4/4), and `npm run build`. The PR targeted `main` and was mergeable; the merge had not yet run when this report was updated. These checks validate only this synthetic implementation slice, not the full attached specification.
 
 ## Artifact index
 

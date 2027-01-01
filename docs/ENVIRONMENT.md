@@ -20,7 +20,7 @@ Recorded 2027-01-01 in the Manus cloud sandbox. These versions describe the Linu
 
 The backend passed `mvn -B verify` with 523 tests. Angular `npm test` passed 4 component-class unit tests and `npm run build` passed. A disposable PostgreSQL database was migrated through V3 and then V4. The API persisted synthetic verification history and audit records, and concurrent verification requests were serialized to one result. The application does not use Redis.
 
-The feature branch's CI and fresh-clone checks are tracked separately in `../BUILD_STATUS.md`. Docker Compose, browser end-to-end acceptance, Terraform, AWS, external identity checks, and load tests have not been run for this tranche. No cloud deployment is claimed.
+Feature-branch GitHub Actions run [53092602824](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53092602824) passed both jobs for commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2`; the PR-specific checks also passed. A clean clone of that remote feature SHA passed `mvn -B verify` (523 tests), `npm ci`, `npm test` (4/4), and `npm run build`. PR #1 is mergeable to `main`; it had not yet been merged when this inventory was updated. Docker Compose, browser end-to-end acceptance, Terraform, AWS, external identity checks, and load tests have not been run for this tranche. No cloud deployment is claimed.
 
 ## Windows 10 / PowerShell setup
 

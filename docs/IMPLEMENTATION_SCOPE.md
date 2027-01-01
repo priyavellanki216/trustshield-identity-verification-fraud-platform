@@ -1,6 +1,6 @@
 # Implementation scope for the synthetic verification tranche
 
-This feature branch completes the previously no-op verification endpoint and persists synthetic verification history. It does not complete the full 39-section project specification. This status is based on the repository implementation and the local evidence recorded in `BUILD_STATUS.md`.
+This feature branch completes the previously no-op verification endpoint and persists synthetic verification history. It does not complete the full 39-section project specification. This status is based on the repository implementation and the evidence recorded in `../BUILD_STATUS.md`.
 
 ## Completed and verified in this tranche
 
@@ -12,6 +12,7 @@ This feature branch completes the previously no-op verification endpoint and per
 - An authenticated history endpoint that returns attempts newest-first.
 - Angular verification form with five unanswered-by-default required selectors, response display, and 4 component-class unit tests.
 - Backend API tests, the independent 504-case risk matrix, and a disposable PostgreSQL V3-to-V4 upgrade/API smoke.
+- Feature-branch GitHub Actions backend and frontend jobs, PR-specific checks, and a fresh-clone backend/frontend verification at the published feature SHA.
 
 ## Partial implementation or outstanding specification
 
@@ -27,8 +28,8 @@ This feature branch completes the previously no-op verification endpoint and per
 | Async reliability | No outbox, durable worker, idempotency key, duplicate-event guard, retry/backoff, dead-letter handling, or restart recovery. |
 | Infrastructure | Docker/Compose, Terraform, AWS, SQS, Windows execution, and browser acceptance have not been validated in this tranche. |
 | Performance and model evidence | No load/latency benchmark, real-provider integration, fraud labels, calibration, fairness review, or accuracy metric. |
-| Dependency security | `npm audit` currently reports 37 findings, including three critical findings. No major-version dependency migration was attempted. |
+| Dependency security | `npm audit` reports 37 findings, including three critical findings. No major-version dependency migration was attempted. |
 
 ## Release status
 
-Local Maven, Angular test/build, and disposable PostgreSQL checks pass for the current worktree. At the time this report was written, feature-branch commit, GitHub push, CI, remote-commit verification, and fresh-clone testing had not yet run. These are separate release gates and are tracked in `BUILD_STATUS.md`.
+Feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` was pushed to `feat/synthetic-verification-workflow`; the remote SHA matched. Feature-branch Actions and PR #1 backend/frontend checks passed. A new clone of that remote SHA passed Maven verification (523 tests), `npm ci`, all four frontend unit tests, and the production build. PR #1 targets `main` and is mergeable; integration was still pending when this report was updated. The full attached specification remains incomplete.
