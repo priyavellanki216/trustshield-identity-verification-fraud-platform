@@ -1,21 +1,162 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideHttpClient } from '@angular/common/http';
-import { Component, Injectable, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient, HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { Component, Injectable, OnInit, provideZoneChangeDetection } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { provideZoneChangeDetection } from '@angular/core';
-interface AppRecord {id:string;fullName:string;email:string;status:string;riskScore:number;riskCategory:string;riskReasons:string;createdAt:string}
-interface Page<T>{content:T[];totalElements:number;totalPages:number;number:number}
-@Injectable({providedIn:'root'}) class Api {constructor(private http:HttpClient){} list(q=''){return this.http.get<Page<AppRecord>>('/api/applications',{params:{page:0,size:50,sort:'createdAt,desc',...(q?{q}:{})}})} metrics(){return this.http.get<Record<string,number>>('/api/dashboard/metrics')} create(v:unknown){return this.http.post<AppRecord>('/api/applications',v)}}
-@Component({selector:'trustshield-root',standalone:true,imports:[CommonModule,ReactiveFormsModule],template:`
-<header><div class="brand"><span class="mark">T</span><div><strong>TrustShield</strong><small>IDENTITY & RISK OPERATIONS</small></div></div><div class="user"><span class="live"></span> Demo environment <span class="avatar">OP</span></div></header>
-<div class="layout"><aside><p class="nav-title">WORKSPACE</p><a class="active">▦ &nbsp; Overview</a><a (click)="view='applications'">▤ &nbsp; Applications</a><a (click)="view='review'">◷ &nbsp; Review queue</a><div class="side-note"><b>Simulation mode</b><p>All applicant data and verification outcomes are synthetic.</p></div></aside>
-<main><div class="page-head"><div><div class="eyebrow">RISK OPERATIONS / {{view==='applications'?'APPLICATIONS':view==='review'?'REVIEW QUEUE':'OVERVIEW'}}</div><h1>{{view==='applications'?'Applications':view==='review'?'Manual review queue':'Operations overview'}}</h1><p class="sub">Monitor onboarding activity and explainable risk decisions.</p></div><button class="primary" (click)="showForm=!showForm">＋ New application</button></div>
-<section class="metrics"><article><span>Total applications</span><strong>{{stats.totalApplications ?? '—'}}</strong><small>All submitted records</small></article><article><span>Flagged for review</span><strong class="amber">{{stats.flaggedApplications ?? '—'}}</strong><small>Medium or high risk</small></article><article><span>Verified</span><strong class="green">{{stats.verifiedApplications ?? '—'}}</strong><small>Passed rule checks</small></article><article><span>Manual review</span><strong>{{stats.manualReview ?? '—'}}</strong><small>Requires human attention</small></article></section>
-<section class="panel" *ngIf="showForm"><div class="panel-head"><div><h2>Submit an application</h2><p>Use synthetic data only. Verification flags simulate provider responses.</p></div><button class="quiet" (click)="showForm=false">Close</button></div><form [formGroup]="form" (ngSubmit)="submit()"><div class="fields"><label>Full name<input formControlName="fullName" placeholder="Jordan Example"></label><label>Email<input formControlName="email" type="email" placeholder="jordan@example.test"></label><label>Phone<input formControlName="phone" placeholder="+1 555 000 0000"></label><label>Address<input formControlName="address" placeholder="100 Example Street"></label><label>Device identifier<input formControlName="deviceId" placeholder="synthetic-device-01"></label><label>Verification failures<input formControlName="verificationFailures" type="number" min="0" max="20"></label></div><div class="checks"><label><input type="checkbox" formControlName="emailVerified"> Email simulated as verified</label><label><input type="checkbox" formControlName="phoneVerified"> Phone simulated as verified</label><label><input type="checkbox" formControlName="identityMatch"> Identity record matches</label></div><p class="error" *ngIf="error">{{error}}</p><button class="primary" [disabled]="form.invalid||saving">{{saving?'Submitting…':'Evaluate application'}}</button></form></section>
-<section class="panel"><div class="panel-head"><div><h2>Recent applications</h2><p>Rule-based outcomes with inspectable reasons</p></div><input class="search" placeholder="Search name or email" (input)="search($any($event.target).value)"></div><div class="table-wrap"><table><thead><tr><th>APPLICANT</th><th>SUBMITTED</th><th>DECISION</th><th>RISK</th><th>SCORE</th><th>TRIGGERED RULES</th></tr></thead><tbody><tr *ngFor="let a of apps"><td><b>{{a.fullName}}</b><small>{{a.email}}</small></td><td>{{a.createdAt | date:'medium'}}</td><td><span class="pill" [class.good]="a.status==='VERIFIED'" [class.warn]="a.status!=='VERIFIED'">{{a.status.replaceAll('_',' ')}}</span></td><td>{{a.riskCategory}}</td><td><div class="score"><span [style.width.%]="a.riskScore"></span></div>{{a.riskScore}}/100</td><td class="reasons">{{a.riskReasons || 'No rules triggered'}}</td></tr><tr *ngIf="!apps.length"><td colspan="6" class="empty">{{loading?'Loading applications…':'No applications yet. Add a synthetic record to get started.'}}</td></tr></tbody></table></div><div class="foot">Showing {{apps.length}} of {{total}} records · API-backed results</div></section><footer>TrustShield is a portfolio demonstration. Identity checks are simulated; risk scores are deterministic rules, not validated financial decisions.</footer></main></div>` ,styles:[]})
-class AppComponent implements OnInit {apps:AppRecord[]=[];stats:Record<string,number|null|undefined>={};total=0;loading=true;saving=false;showForm=false;error='';view='overview';private timer:any;form:ReturnType<FormBuilder['group']>;
-constructor(private api:Api,fb:FormBuilder){this.form=fb.group({fullName:['',[Validators.required,Validators.maxLength(120)]],email:['',[Validators.required,Validators.email]],phone:['+1 555 0100',[Validators.required]],address:['',[Validators.required]],deviceId:['device-demo-1',[Validators.required]],verificationFailures:[0,[Validators.min(0),Validators.max(20)]],emailVerified:[true],phoneVerified:[true],identityMatch:[true]});}
-ngOnInit(){this.refresh();}refresh(q=''){this.loading=true;this.api.list(q).subscribe({next:p=>{this.apps=p.content;this.total=p.totalElements;this.loading=false},error:()=>{this.loading=false;this.error='Cannot reach API. Start the backend and database, then refresh.'}});this.api.metrics().subscribe({next:m=>this.stats=m,error:()=>{}})}search(q:string){clearTimeout(this.timer);this.timer=setTimeout(()=>this.refresh(q),250)}submit(){this.error='';this.saving=true;this.api.create(this.form.value).subscribe({next:()=>{this.saving=false;this.showForm=false;this.form.reset({verificationFailures:0,emailVerified:true,phoneVerified:true,identityMatch:true,deviceId:'device-demo-1'});this.refresh()},error:e=>{this.saving=false;this.error=e.status===409?'An application already exists for that email.':e.error?.detail||'Application submission failed.'}})}}
-bootstrapApplication(AppComponent,{providers:[provideHttpClient(),provideZoneChangeDetection({eventCoalescing:true})]}).catch(console.error);
+import { finalize } from 'rxjs';
+
+interface AppRecord { id: string; fullName: string; email: string; status: string; riskScore: number; riskCategory: string; riskReasons: string; createdAt: string }
+interface Page<T> { content: T[]; totalElements: number; totalPages: number; number: number }
+interface AuthResponse { accessToken: string; tokenType: string; expiresAt: string; email: string; role: string }
+
+const jwtInterceptor: HttpInterceptorFn = (request, next) => {
+  const token = typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem('trustshield.accessToken');
+  if (!token || request.url.includes('/api/auth/')) return next(request);
+  return next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
+};
+
+@Injectable({ providedIn: 'root' })
+class Api {
+  constructor(private http: HttpClient) {}
+  list(q = '', flagged = false) {
+    return this.http.get<Page<AppRecord>>('/api/applications', {
+      params: { page: 0, size: 50, sort: 'createdAt,desc', flagged, ...(q ? { q } : {}) }
+    });
+  }
+  metrics() { return this.http.get<Record<string, number>>('/api/dashboard/metrics'); }
+  create(value: unknown) { return this.http.post<AppRecord>('/api/applications', value); }
+  authenticate(path: 'login' | 'register', value: unknown) {
+    return this.http.post<AuthResponse>(`/api/auth/${path}`, value);
+  }
+}
+
+@Component({
+  selector: 'trustshield-root', standalone: true, imports: [CommonModule, ReactiveFormsModule],
+  template: `
+    <section class="login-shell" *ngIf="!token">
+      <div class="login-card">
+        <div class="brand login-brand"><span class="mark">T</span><div><strong>TrustShield</strong><small>IDENTITY &amp; RISK OPERATIONS</small></div></div>
+        <p class="eyebrow">SYNTHETIC DEMONSTRATION</p>
+        <h1>{{registerMode ? 'Create an operations account' : 'Sign in to TrustShield'}}</h1>
+        <p class="sub">Use synthetic account details only. New public registrations receive the least-privileged OPERATIONS_USER role.</p>
+        <form [formGroup]="authForm" (ngSubmit)="authenticate()">
+          <label>Email address<input formControlName="email" type="email" autocomplete="username" placeholder="analyst@example.test"></label>
+          <label>Password<input formControlName="password" type="password" [autocomplete]="registerMode ? 'new-password' : 'current-password'" placeholder="At least 12 characters"></label>
+          <p class="error" *ngIf="error">{{error}}</p>
+          <button class="primary login-button" [disabled]="authForm.invalid || authBusy">{{authBusy ? 'Please wait…' : registerMode ? 'Create account' : 'Sign in'}}</button>
+        </form>
+        <button class="link-button" (click)="registerMode=!registerMode;error=''">{{registerMode ? 'Already registered? Sign in' : 'Need an account? Register'}}</button>
+        <p class="disclaimer">Synthetic records only. Risk outcomes are illustrative rules, not verified financial decisions.</p>
+      </div>
+    </section>
+    <ng-container *ngIf="token">
+      <header><div class="brand"><span class="mark">T</span><div><strong>TrustShield</strong><small>IDENTITY &amp; RISK OPERATIONS</small></div></div><div class="user"><span class="live"></span> {{email}} · {{role}} <button class="quiet" (click)="logout()">Sign out</button></div></header>
+      <div class="layout">
+        <aside><p class="nav-title">WORKSPACE</p><a [class.active]="view==='overview'" (click)="setView('overview')">▦ &nbsp; Overview</a><a [class.active]="view==='applications'" (click)="setView('applications')">▤ &nbsp; Applications</a><a [class.active]="view==='review'" (click)="setView('review')">◷ &nbsp; Review queue</a><div class="side-note"><b>Simulation mode</b><p>All applicant data and verification outcomes are synthetic.</p></div></aside>
+        <main>
+          <div class="page-head"><div><div class="eyebrow">RISK OPERATIONS / {{view==='applications'?'APPLICATIONS':view==='review'?'REVIEW QUEUE':'OVERVIEW'}}</div><h1>{{view==='applications'?'Applications':view==='review'?'Flagged applications':'Operations overview'}}</h1><p class="sub">Monitor onboarding activity and explainable risk decisions.</p></div><button class="primary" (click)="showForm=!showForm">＋ New application</button></div>
+          <section class="metrics" *ngIf="view==='overview'"><article><span>Total applications</span><strong>{{stats.totalApplications ?? '—'}}</strong><small>All submitted records</small></article><article><span>Flagged for review</span><strong class="amber">{{stats.flaggedApplications ?? '—'}}</strong><small>Medium or high risk</small></article><article><span>Verified</span><strong class="green">{{stats.verifiedApplications ?? '—'}}</strong><small>Passed rule checks</small></article><article><span>Manual review</span><strong>{{stats.manualReview ?? '—'}}</strong><small>Requires human attention</small></article></section>
+          <section class="panel" *ngIf="showForm"><div class="panel-head"><div><h2>Submit an application</h2><p>Use synthetic data only. Verification fields below are simulation controls.</p></div><button class="quiet" (click)="showForm=false">Close</button></div><form [formGroup]="form" (ngSubmit)="submit()"><div class="fields"><label>Full name<input formControlName="fullName" placeholder="Jordan Example"></label><label>Email<input formControlName="email" type="email" placeholder="jordan@example.test"></label><label>Phone<input formControlName="phone" placeholder="+1 555 000 0000"></label><label>Address<input formControlName="address" placeholder="100 Example Street"></label><label>Device identifier<input formControlName="deviceId" placeholder="synthetic-device-01"></label><label>Verification failures<input formControlName="verificationFailures" type="number" min="0" max="20"></label></div><div class="checks"><label><input type="checkbox" formControlName="emailVerified"> Email simulated as verified</label><label><input type="checkbox" formControlName="phoneVerified"> Phone simulated as verified</label><label><input type="checkbox" formControlName="identityMatch"> Identity record matches</label></div><p class="error" *ngIf="error">{{error}}</p><button class="primary" [disabled]="form.invalid||saving">{{saving?'Submitting…':'Evaluate application'}}</button></form></section>
+          <section class="panel"><div class="panel-head"><div><h2>{{view==='review'?'Flagged applications':'Recent applications'}}</h2><p>Database-backed deterministic outcomes with inspectable reason codes</p></div><input class="search" placeholder="Search name or email" (input)="search($any($event.target).value)"></div><div class="table-wrap"><table><thead><tr><th>APPLICANT</th><th>SUBMITTED</th><th>DECISION</th><th>RISK</th><th>SCORE</th><th>TRIGGERED RULES</th></tr></thead><tbody><tr *ngFor="let a of apps"><td><b>{{a.fullName}}</b><small>{{a.email}}</small></td><td>{{a.createdAt | date:'medium'}}</td><td><span class="pill" [class.good]="a.status==='VERIFIED'" [class.warn]="a.status!=='VERIFIED'">{{a.status.replaceAll('_',' ')}}</span></td><td>{{a.riskCategory}}</td><td><div class="score"><span [style.width.%]="a.riskScore"></span></div>{{a.riskScore}}/100</td><td class="reasons">{{a.riskReasons || 'No rules triggered'}}</td></tr><tr *ngIf="!apps.length"><td colspan="6" class="empty">{{loading?'Loading applications…':'No matching applications found.'}}</td></tr></tbody></table></div><div class="foot">Showing {{apps.length}} of {{total}} records · API-backed results</div></section>
+          <footer>TrustShield is a portfolio demonstration. Identity checks are simulated; risk scores are deterministic rules, not validated financial decisions.</footer>
+        </main>
+      </div>
+    </ng-container>`,
+  styles: []
+})
+class AppComponent implements OnInit {
+  apps: AppRecord[] = [];
+  stats: Record<string, number | null | undefined> = {};
+  total = 0;
+  loading = true;
+  saving = false;
+  authBusy = false;
+  showForm = false;
+  error = '';
+  view: 'overview' | 'applications' | 'review' = 'overview';
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private query = '';
+  token = '';
+  email = '';
+  role = '';
+  registerMode = false;
+  form;
+  authForm;
+
+  constructor(private api: Api, fb: FormBuilder) {
+    this.form = fb.group({
+      fullName: ['', [Validators.required, Validators.maxLength(120)]], email: ['', [Validators.required, Validators.email]],
+      phone: ['+1 555 0100', [Validators.required]], address: ['', [Validators.required]],
+      deviceId: ['device-demo-1', [Validators.required]], verificationFailures: [0, [Validators.min(0), Validators.max(20)]],
+      emailVerified: [true], phoneVerified: [true], identityMatch: [true]
+    });
+    this.authForm = fb.group({ email: ['', [Validators.required, Validators.email]], password: ['', [Validators.required, Validators.minLength(12)]] });
+  }
+
+  ngOnInit() {
+    this.token = sessionStorage.getItem('trustshield.accessToken') ?? '';
+    this.email = sessionStorage.getItem('trustshield.email') ?? '';
+    this.role = sessionStorage.getItem('trustshield.role') ?? '';
+    if (this.token) this.refresh();
+  }
+
+  authenticate() {
+    this.error = '';
+    this.authBusy = true;
+    this.api.authenticate(this.registerMode ? 'register' : 'login', this.authForm.value)
+      .pipe(finalize(() => this.authBusy = false))
+      .subscribe({
+        next: response => {
+          this.token = response.accessToken;
+          this.email = response.email;
+          this.role = response.role;
+          sessionStorage.setItem('trustshield.accessToken', this.token);
+          sessionStorage.setItem('trustshield.email', this.email);
+          sessionStorage.setItem('trustshield.role', this.role);
+          this.error = '';
+          this.refresh();
+        },
+        error: e => this.error = e.status === 409 ? 'An account with that email already exists.' : e.status === 401 ? 'Invalid email or password.' : e.error?.detail || 'Authentication request failed.'
+      });
+  }
+
+  logout() {
+    sessionStorage.removeItem('trustshield.accessToken');
+    sessionStorage.removeItem('trustshield.email');
+    sessionStorage.removeItem('trustshield.role');
+    this.token = ''; this.email = ''; this.role = ''; this.apps = []; this.stats = {}; this.total = 0;
+  }
+
+  setView(view: 'overview' | 'applications' | 'review') { this.view = view; this.refresh(this.query); }
+
+  refresh(q = '') {
+    this.loading = true;
+    this.api.list(q, this.view === 'review').subscribe({
+      next: page => { this.apps = page.content; this.total = page.totalElements; this.loading = false; },
+      error: e => { this.loading = false; if (e.status === 401) this.logout(); else this.error = 'Cannot reach API. Start the backend and database, then refresh.'; }
+    });
+    this.api.metrics().subscribe({ next: metrics => this.stats = metrics, error: () => {} });
+  }
+
+  search(query: string) {
+    this.query = query;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.refresh(query), 250);
+  }
+
+  submit() {
+    this.error = ''; this.saving = true;
+    this.api.create(this.form.value).pipe(finalize(() => this.saving = false)).subscribe({
+      next: () => {
+        this.showForm = false;
+        this.form.reset({ verificationFailures: 0, emailVerified: true, phoneVerified: true, identityMatch: true, deviceId: 'device-demo-1' });
+        this.refresh(this.query);
+      },
+      error: e => this.error = e.status === 409 ? 'An application already exists for that email.' : e.error?.detail || 'Application submission failed.'
+    });
+  }
+}
+
+bootstrapApplication(AppComponent, {
+  providers: [provideHttpClient(withInterceptors([jwtInterceptor])), provideZoneChangeDetection({ eventCoalescing: true })]
+}).catch(console.error);

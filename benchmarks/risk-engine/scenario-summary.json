@@ -1,0 +1,11 @@
+{
+  "policy": "V1 synthetic deterministic rules",
+  "scenario_count": 504,
+  "actual_results_written": 504,
+  "passed": 504,
+  "failed_or_unrun": 0,
+  "decision_counts": {"VERIFIED": 64, "ADDITIONAL_VERIFICATION_REQUIRED": 170, "MANUAL_REVIEW": 270},
+  "identity_mismatch_scenarios": 252,
+  "identity_mismatch_manual_review_actual": 252,
+  "limitation": "Rules-only synthetic unit validation; not fraud accuracy, API/database, browser, or production validation."
+}

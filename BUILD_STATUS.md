@@ -1,18 +1,45 @@
 # Build and verification status
 
-Milestone 1 results, recorded 2026-12-31.
+Recorded 2027-01-01 in the Manus cloud sandbox. Results below describe synthetic local tests and the exact current source tree; they are not production evidence.
 
-- Repository: exact target cloned; empty before work; `main`; `origin` matches target URL; authenticated account had ADMIN permission.
-- Backend: `cd backend && mvn -B test` — PASS; 3 tests, 0 failures, 0 errors. These are unit tests of the deterministic risk engine, not end-to-end API or database tests.
-- Frontend: `cd frontend && npm run build` — PASS; Angular production bundle generated at `frontend/dist/trustshield`.
-- Frontend unit tests: not implemented or run.
-- Docker: not verified; Docker CLI is not installed in the implementation environment.
-- PostgreSQL/Flyway runtime integration: migration is provided, but no database service was available and runtime integration was not verified.
-- Coverage: not measured; no percentage claimed.
-- Benchmarks: not run; no latency/throughput numbers claimed.
-- Secrets scan: completed before commit; no high-confidence credential patterns detected.
-- GitHub Actions: workflow committed in this milestone; remote run status will be checked after push if available.
-- AWS/Terraform: not implemented; no AWS deployment claimed.
-- Authentication/RBAC: not implemented; API routes currently permit unauthenticated access. Do not expose the service to a network or enter real personal information.
+## Verified locally
 
-Known scope gaps are detailed in `README.md`.
+- **Backend:** `cd backend && mvn -B verify` — PASS. Surefire reported 516 tests, 0 failures, 0 errors, and 0 skipped. This includes the 504-case deterministic risk matrix, authentication/JWT tests, and MockMvc API integration tests using H2 in PostgreSQL compatibility mode.
+- **Risk matrix:** 504/504 expected Java outcomes passed. Results are `VERIFIED` 64, `ADDITIONAL_VERIFICATION_REQUIRED` 170, and `MANUAL_REVIEW` 270. All 252 identity-mismatch combinations produced manual review. See `benchmarks/risk-engine/scenario-summary.json` and `docs/RISK_ENGINE_VALIDATION.md`.
+- **Coverage:** JaCoCo analyzed 19 production classes. Whole backend: 123/156 lines (78.85%) and 32/44 branches (72.73%). `RiskEngine`: 2/2 lines (100%) and 20/20 branches (100%). Coverage is line/branch execution coverage, not a correctness or quality score.
+- **Frontend:** `cd frontend && npm ci && npm run build` — PASS. Angular production bundle was generated. Build output reported 225.06 kB raw and 59.58 kB estimated transfer for the initial chunks.
+- **Dependency audit:** `npm audit` — FAIL for a clean dependency posture: 36 findings (2 low, 16 moderate, 15 high, 3 critical). The critical findings are transitive frontend build-tool dependencies. The suggested remediation crosses Angular major versions; no automatic force-upgrade was applied.
+- **PostgreSQL runtime:** PostgreSQL 16.16 accepted connections; Flyway validated and applied migrations V1–V3. Spring Boot started with a sandbox-only JWT secret and no generated in-memory Basic-auth password.
+- **Live HTTP smoke tests:** 16/16 passed against the PostgreSQL-backed local API. Checked health 200; anonymous, invalid-token, and bad-password requests 401; operations-role audit access 403; public signup fixed to `OPERATIONS_USER` even when a `role=ADMIN` extra JSON field was sent; duplicate registration 409; weak password 400; valid login and bearer-protected listing 200; authenticated synthetic onboarding 200; matching application/audit rows in PostgreSQL; and successful audit persistence for an 85-character actor email.
+- **Secret hygiene:** final source scan found no high-confidence private-key, cloud-key, or GitHub-token patterns. The only database/JWT values are local example placeholders; test credentials and runtime signing keys are synthetic and were not committed.
+
+## Not verified or not implemented
+
+- **GitHub Actions:** workflow is configured for push, pull request, and manual dispatch, with backend coverage and scenario artifacts. Remote workflow status is not yet verified.
+- **Docker/Compose:** unavailable in the execution environment; the Compose route was not run.
+- **Fresh clone:** not yet completed against the final pushed commit.
+- **Browser UI/screenshots:** Angular production compilation passed, but no browser automation, visual acceptance test, or screenshot capture ran.
+- **Git publication:** push to the authorized `main` branch remains pending.
+- **Windows:** commands are documented, but no Windows host was available to execute them.
+- **Redis:** local Redis answered `PONG`; the application does not currently use it.
+- **Terraform/AWS/SQS:** Terraform and AWS CLI are unavailable. No cloud account deployment, infrastructure apply, SQS adapter, external identity provider, or cloud-hosted environment was tested.
+- **Performance:** no load or latency benchmark was run. The 504 cases are input/output regression scenarios, not performance measurements.
+- **Fraud outcomes:** no real identity verification, labeled customer data, fraud outcome labels, model calibration, fairness review, or fraud-accuracy metric exists.
+
+## Current checklist
+
+| Item | Status |
+|---|---|
+| Backend tests and package | PASS |
+| 504-scenario policy-V1 regression matrix | PASS |
+| Frontend production build | PASS |
+| Local PostgreSQL migration and API smoke tests | PASS |
+| Angular dependency audit clean | FAIL |
+| GitHub Actions remote run | NOT EXECUTED |
+| Fresh clone of final pushed SHA | NOT EXECUTED |
+| Docker/Compose runtime | BLOCKED (Docker unavailable) |
+| Browser/visual acceptance | NOT EXECUTED |
+| Windows execution | NOT EXECUTED |
+| Redis integration | NOT APPLICABLE (not used by app) |
+| Terraform/AWS deployment | NOT EXECUTED |
+| Production fraud accuracy | NOT APPLICABLE (synthetic demo only) |

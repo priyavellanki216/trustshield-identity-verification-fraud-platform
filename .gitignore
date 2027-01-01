@@ -8,3 +8,6 @@ dist/
 .vscode/
 
 .angular/
+__pycache__/
+*.pyc
+.venv/

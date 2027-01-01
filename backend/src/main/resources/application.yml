@@ -11,3 +11,7 @@ spring:
     enabled: true
 server:
   port: ${PORT:8080}
+trustshield:
+  jwt:
+    # Local development only. Always inject a random high-entropy JWT_SECRET outside local testing.
+    secret: ${JWT_SECRET:local-only-change-me-before-deployment-please-32bytes-min}
