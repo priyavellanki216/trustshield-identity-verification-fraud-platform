@@ -1,6 +1,6 @@
 # Implementation scope for the synthetic verification tranche
 
-This feature branch completes the previously no-op verification endpoint and persists synthetic verification history. It does not complete the full 39-section project specification. This status is based on the repository implementation and the evidence recorded in `../BUILD_STATUS.md`.
+This feature completes the previously no-op verification endpoint and persists synthetic verification history. It does not complete the full 39-section project specification. This status is based on the repository implementation and the evidence recorded in `../BUILD_STATUS.md`.
 
 ## Completed and verified in this tranche
 
@@ -12,7 +12,7 @@ This feature branch completes the previously no-op verification endpoint and per
 - An authenticated history endpoint that returns attempts newest-first.
 - Angular verification form with five unanswered-by-default required selectors, response display, and 4 component-class unit tests.
 - Backend API tests, the independent 504-case risk matrix, and a disposable PostgreSQL V3-to-V4 upgrade/API smoke.
-- Feature-branch GitHub Actions backend and frontend jobs, PR-specific checks, and a fresh-clone backend/frontend verification at the published feature SHA.
+- Passing feature-push and PR backend/frontend CI, passing main-branch CI, and clean-clone backend/frontend verification of merged `main`.
 
 ## Partial implementation or outstanding specification
 
@@ -32,4 +32,4 @@ This feature branch completes the previously no-op verification endpoint and per
 
 ## Release status
 
-Feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` was pushed to `feat/synthetic-verification-workflow`; the remote SHA matched. Feature-branch Actions and PR #1 backend/frontend checks passed. A new clone of that remote SHA passed Maven verification (523 tests), `npm ci`, all four frontend unit tests, and the production build. PR #1 targets `main` and is mergeable; integration was still pending when this report was updated. The full attached specification remains incomplete.
+Implementation commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` and documentation follow-up `af57fb29064c1b7754a8fb23ddad135c95eb5f9d` were published on the dedicated feature branch. PR #1 was merged into `main` by a normal merge commit. The verified merged SHA is `94f3ca9b23c601936305de61cfe5e85e0dd3fa51`; the feature branch remains preserved. GitHub Actions passed on merged `main`, and a new clone of that SHA passed Maven verification (523 tests), `npm ci`, all four frontend unit tests, and the production build. The full attached specification remains incomplete.

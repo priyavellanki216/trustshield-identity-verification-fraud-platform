@@ -45,9 +45,9 @@ The current branch completes the synthetic verification endpoint and its databas
 
 ## Publication verification
 
-Feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` was pushed to `feat/synthetic-verification-workflow`, and the remote branch SHA matched. [GitHub Actions run 53092602824](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53092602824) passed its backend and frontend jobs. PR-specific backend and frontend checks also passed for [PR #1](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/pull/1).
+Feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` and documentation follow-up `af57fb29064c1b7754a8fb23ddad135c95eb5f9d` were published to the dedicated `feat/synthetic-verification-workflow` branch. Feature-push and PR-specific backend/frontend checks passed. [PR #1](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/pull/1) was integrated into `main` with merge commit `94f3ca9b23c601936305de61cfe5e85e0dd3fa51`; the feature branch was preserved.
 
-A new GitHub clone of the feature branch at that SHA passed `mvn -B verify` (523 tests), `npm ci`, `npm test` (4/4), and `npm run build`. The PR targeted `main` and was mergeable; the merge had not yet run when this report was updated. These checks validate only this synthetic implementation slice, not the full attached specification.
+[GitHub Actions run 53093311839](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53093311839) passed backend and frontend jobs for the merged `main` SHA. A new clone of that exact commit passed `mvn -B verify` (523 tests), `npm ci`, `npm test` (4/4), and `npm run build`. These checks validate only this synthetic implementation slice, not the full attached specification.
 
 ## Artifact index
 
