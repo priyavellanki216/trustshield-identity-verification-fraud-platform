@@ -20,7 +20,7 @@ Recorded in the Manus cloud sandbox on 2027-01-01. These versions describe this 
 
 The Spring Boot API was run locally against PostgreSQL using a sandbox-only JWT secret. Flyway validated and applied migrations V1 through V3; the live smoke suite passed 16/16 checks. A separate H2-backed MockMvc test profile supports reproducible API/auth integration tests in CI without Docker. Redis is not used by the application.
 
-The Angular production build and Maven verification ran successfully. A fresh GitHub clone of commit `71a87552c23504bd8882f05d4276edb10623c3c7` passed backend verification (516 tests) and the frontend production build. GitHub Actions run [53087972673](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53087972673) passed. Docker Compose, browser/visual acceptance, screenshots, Windows execution, Terraform, AWS, external identity checks, and load tests were not run. No cloud deployment is claimed.
+The Angular production build and Maven verification ran successfully. A fresh GitHub clone of commit `39c3eeb15038142e6dd45b1d7fdfb6ed39bafa13` passed backend verification (516 tests) and the frontend production build. GitHub Actions run [53088173396](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53088173396) passed. Docker Compose, browser/visual acceptance, screenshots, Windows execution, Terraform, AWS, external identity checks, and load tests were not run. No cloud deployment is claimed.
 
 ## Windows 10 / PowerShell setup
 

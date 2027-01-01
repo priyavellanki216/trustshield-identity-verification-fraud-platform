@@ -15,11 +15,11 @@ Recorded 2027-01-01 in the Manus cloud sandbox. Results below describe synthetic
 
 ## Publication and remaining unverified scope
 
-- **GitHub Actions:** push-triggered run [53087972673](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53087972673) passed both backend and frontend jobs for commit `71a87552c23504bd8882f05d4276edb10623c3c7`. GitHub attached maintenance annotations because `checkout@v4`, `setup-node@v4`, `setup-java@v4`, and `upload-artifact@v4` use a deprecated Node.js 20 runtime; it also recommends migrating `setup-java` to v5.
+- **GitHub Actions:** latest run [53088173396](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53088173396) passed both backend and frontend jobs for commit `39c3eeb15038142e6dd45b1d7fdfb6ed39bafa13`. GitHub attached maintenance annotations because `checkout@v4`, `setup-node@v4`, `setup-java@v4`, and `upload-artifact@v4` use a deprecated Node.js 20 runtime; it also recommends migrating `setup-java` to v5.
 - **Docker/Compose:** unavailable in the execution environment; the Compose route was not run.
-- **Fresh clone:** cloned commit `71a87552c23504bd8882f05d4276edb10623c3c7` from GitHub into a new temporary directory. `mvn -B verify` passed with 516 tests, then `npm ci && npm run build` passed.
+- **Fresh clone:** cloned final verified source commit `39c3eeb15038142e6dd45b1d7fdfb6ed39bafa13` from GitHub into a new temporary directory. `mvn -B verify` passed with 516 tests, then `npm ci && npm run build` passed.
 - **Browser UI/screenshots:** Angular production compilation passed, but no browser automation, visual acceptance test, or screenshot capture ran.
-- **Git publication:** commit `71a87552c23504bd8882f05d4276edb10623c3c7` was pushed fast-forward-only to the authorized `main` branch. No history was rewritten.
+- **Git publication:** implementation and follow-up documentation commits were pushed fast-forward-only to the authorized `main` branch. No history was rewritten; the verified implementation commit is `71a87552c23504bd8882f05d4276edb10623c3c7`.
 - **Windows:** commands are documented, but no Windows host was available to execute them.
 - **Redis:** local Redis answered `PONG`; the application does not currently use it.
 - **Terraform/AWS/SQS:** Terraform and AWS CLI are unavailable. No cloud account deployment, infrastructure apply, SQS adapter, external identity provider, or cloud-hosted environment was tested.
