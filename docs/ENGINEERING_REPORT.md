@@ -1,46 +1,60 @@
 # TrustShield engineering report
 
-## Delivered implementation
+## Implemented verification workflow
 
-TrustShield is a synthetic-data identity-onboarding portfolio application. The current codebase contains a Spring Boot REST API, PostgreSQL/Flyway persistence, an Angular operations interface, a deterministic risk engine, audit records, and a small JWT-based authentication flow.
+The feature branch replaces the verification no-op with a persisted synthetic workflow. An authenticated operator submits provider-style outcomes for name, date of birth, address, email, and phone checks. No external provider is called. The service validates the application state and input, locks the application row for the decision transaction, evaluates the existing V1 rules, stores the result and policy version, updates application status, records an audit event under the authenticated user, and returns the result.
 
-Public registration stores a BCrypt password hash and issues a 15-minute HMAC-signed access token. The role is fixed to `OPERATIONS_USER`; the API ignores any attempted client-supplied role field. Authenticated operations users can list and submit applications. Audit routes require `ADMIN` or `AUDITOR`. A migration adds persisted user accounts. The Angular page provides login/registration, bearer-token API calls, sign-out, and a flagged-only application query.
+New applications begin in `RECEIVED`. Verification can run from `RECEIVED` or `ADDITIONAL_VERIFICATION_REQUIRED`. Other states return HTTP 409. Pessimistic row locking serializes simultaneous attempts; the integration test races two outcomes and verifies one result commits while the other receives 409. Verification history is available newest-first. A V4 Flyway migration adds application policy-version/update fields and a constrained, indexed verification-results table. Earlier migrations remain unchanged.
 
-The risk engine consumes synthetic profile and verification booleans. Its policy is explicit in `docs/RISK_ENGINE_VALIDATION.md`. It is deterministic and explainable, but it is not trained or calibrated on fraud outcomes.
+The Angular page now submits synthetic verification outcomes and displays results. Each of the five outcomes starts unanswered, and the form blocks submission until the operator selects one. Jasmine/Karma configuration makes `npm test` an executable headless test target. The four tests exercise component-class logic and forms; they do not render the template or replace browser end-to-end acceptance.
 
-## Verification results
+## Verification evidence
 
-The latest local command `cd backend && mvn -B verify` completed successfully. Surefire reported 516 tests with no failures, errors, or skipped tests. This includes the 504-case reference-matrix suite and MockMvc authentication/API tests against an H2 test database. JaCoCo analyzed 19 production classes and reported 78.85% whole-backend line coverage, 72.73% branch coverage, and 100% line and branch coverage for `RiskEngine`.
+`cd backend && mvn -B verify` passed 523 tests with no failures, errors, or skips. This includes all 504 risk-matrix input combinations, five synthetic-verification integration tests, authentication/API tests, and risk-engine unit tests. The matrix covers 252 identity-mismatch combinations, all of which route to manual review.
 
-The Angular command `cd frontend && npm ci && npm run build` completed successfully. The live API ran against PostgreSQL 16.16 with Flyway schema version 3. Sixteen HTTP/database smoke assertions passed, including authentication failure status codes, least-privilege signup, duplicate registration, role restrictions, persisted synthetic onboarding/audit rows, and an 85-character audit actor.
+JaCoCo analyzed 22 production classes. Whole-backend line coverage is 255/273 (93.41%); branch coverage is 45/58 (77.59%). `RiskEngine` has 27/27 lines and 22/22 branches covered.
 
-`npm audit` reported 36 findings in the locked frontend dependency graph: two low, 16 moderate, 15 high, and three critical. The three critical items are transitive Angular build-tool dependencies. The suggested clean remediation entails an Angular major upgrade, which was not attempted in this verification pass.
+`cd frontend && npm test` passed 4/4 component-class unit tests in headless Chromium. `npm run build` completed with production chunks totaling 234.39 kB raw and 61.34 kB estimated transfer. `npm audit` reported 37 findings: two low, 17 moderate, 15 high, and three critical.
 
-## Security and data limits
+A disposable PostgreSQL database was initialized from an empty schema through V3 and then upgraded to V4 by normal application startup with Hibernate validation. The HTTP smoke flow verified registration, submission, synthetic mismatch scoring, persisted application and result history, audit records, and rejection of a repeated verification on a finalized application. Two concurrent verification requests against one application produced one 200 and one 409, with exactly one attempt persisted. Final PostgreSQL counts were two applications, two results, and four workflow audit events. Earlier 16/16 authentication and persistence checks applied to V1–V3 and are reported separately in `API_SECURITY_SMOKE.md`.
 
-The API enforces short-lived JWTs and route-level role authorization. It has no refresh flow, revocation/rotation, login rate limiting, administrative account provisioning, disabled-account enforcement, or application-level ownership checks. Concurrent duplicate application inserts can reach the unique database constraint without a tested, normalized 409 response. Browser tokens are held in `sessionStorage`, which is vulnerable to script access if an XSS flaw is introduced. A production deployment would need a security review and a stronger session design.
+## Decision policy and data limits
 
-All applicant information used in this implementation is synthetic. Identity checks are simulated input flags. There is no connection to KYC vendors, sanctions screening, device-intelligence providers, or external fraud systems. There are no fraud labels, accuracy estimates, fairness measurements, or approved decision thresholds. The `/verify` endpoint remains a no-op.
+Policy V1 remains a deterministic rule set. Its version is stored with each result, but policy rules cannot yet be changed through an administration API. The identity-match result combines the three simulated name, date-of-birth, and address booleans. The API does not connect to identity, email, phone, sanctions, or device-intelligence providers.
 
-## Infrastructure and delivery limits
+All test records are synthetic. The project has no labeled fraud outcomes, measured fraud accuracy, fairness analysis, or validated business thresholds. A `MANUAL_REVIEW` decision is recorded, but no reviewer case, assignment, notes, or manual override is created.
 
-The latest push-triggered GitHub Actions run [53088173396](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53088173396) passed its backend and frontend jobs for commit `39c3eeb15038142e6dd45b1d7fdfb6ed39bafa13` and uploaded backend test/coverage/scenario evidence. A fresh GitHub clone of that commit also passed `mvn -B verify` (516 tests) and `npm ci && npm run build`. GitHub attached maintenance annotations for actions using the deprecated Node.js 20 runtime and recommends `setup-java@v5`; the run still passed. Docker Compose was not exercised. Redis is installed locally but unused. Terraform, AWS CLI, SQS integration, and cloud deployment were not run or completed. No runtime performance benchmark or browser screenshot was produced.
+## Security and system limits
 
-## Prioritized remaining work
+The existing API uses BCrypt, short-lived JWTs, least-privilege public registration, and route-level role checks. It lacks token revocation and refresh, login throttling, account disablement, privileged-account provisioning, object-level ownership enforcement, and production security review. Browser tokens remain in `sessionStorage`. Concurrent duplicate application submissions, idempotency, and normalized conflict behavior under submission races have not been tested. Verification attempts are serialized with a row lock.
 
-1. Review and upgrade the Angular/toolchain dependencies to clear the npm audit findings; rerun UI and build tests after each supported migration.
-2. Make concurrent, case-normalized duplicate application submissions return a consistent 409 and add a database-backed race test.
-3. Add login throttling, token revocation/rotation, account disablement, privileged-account provisioning, and an explicit browser CSRF/session strategy.
-4. Add object-level authorization and immutable, access-controlled audit retention before any multi-tenant or real-data use.
-5. Replace simulated checks with a sandboxed external-provider adapter and documented consent/error handling only when credentials and contracts are authorized.
-6. Implement asynchronous event processing with idempotency and retry/dead-letter behavior; do not claim a working queue until tested.
-7. Run Docker Compose, browser acceptance, and Windows verification; add Terraform/AWS only in an authorized test account.
-8. Define a labeled synthetic validation design and performance workload before reporting model metrics or throughput.
+Redis and durable asynchronous processing are not implemented. The system has no transactional outbox, retry/dead-letter workflow, or worker-restart recovery. Docker Compose, Windows execution, browser end-to-end testing, Terraform validation, AWS deployment, and performance testing are not verified in this tranche.
+
+## Remaining work against the attached specification
+
+The current branch completes the synthetic verification endpoint and its database history. It does not complete the broader application requirements. The highest-priority remaining items are:
+
+1. Add configurable, administrable versioned risk policies while keeping historical decisions tied to their original policy version.
+2. Build manual-review cases with assignment, notes, status transitions, reasoned overrides, and concurrent-update protection.
+3. Extend onboarding details, safe update operations, verification/risk filters, consistent error contracts, and concurrency/idempotency controls.
+4. Complete the Angular routes and functional pages for application details, review queues, case investigation, decision history, audit, policies, and role administration.
+5. Add the specified Redis and durable asynchronous processing only with tests for cache failure, duplicate events, retries, worker restarts, and dead-letter recovery.
+6. Close authentication gaps, document the role matrix, and verify role-specific operations and sensitive-data handling.
+7. Run browser acceptance, Docker Compose, Windows, and authorized infrastructure checks. Feature-branch CI and fresh-clone verification have passed; add measured performance evidence only after running a controlled workload.
+8. Review dependency advisories and choose a tested Angular/toolchain remediation.
+
+## Publication verification
+
+Feature commit `6da5a6025c1443f08b1194f8e83be1608f2a59e2` was pushed to `feat/synthetic-verification-workflow`, and the remote branch SHA matched. [GitHub Actions run 53092602824](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53092602824) passed its backend and frontend jobs. PR-specific backend and frontend checks also passed for [PR #1](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/pull/1).
+
+A new GitHub clone of the feature branch at that SHA passed `mvn -B verify` (523 tests), `npm ci`, `npm test` (4/4), and `npm run build`. The PR targeted `main` and was mergeable; the merge had not yet run when this report was updated. These checks validate only this synthetic implementation slice, not the full attached specification.
 
 ## Artifact index
 
-- `BUILD_STATUS.md` — actual commands, results, and status checklist.
-- `docs/INITIAL_AUDIT.md` — audit findings for the pre-change implementation.
-- `docs/RISK_ENGINE_VALIDATION.md` — V1 rules, independent reference fixture, and limits.
-- `benchmarks/risk-engine/` — generator, expected input fixture, observed results, and summary.
-- `docs/INTERVIEW_PREP.md` — concise resume bullets and technical discussion points.
+- `../BUILD_STATUS.md` — commands, results, and remaining verification checklist.
+- `API_DOCUMENTATION.md` — application and verification endpoints.
+- `API_SECURITY_SMOKE.md` — PostgreSQL/authentication smoke-test evidence.
+- `INITIAL_AUDIT.md` — historical baseline findings.
+- `RISK_ENGINE_VALIDATION.md` — policy V1 and matrix evidence.
+- `../benchmarks/risk-engine/` — generator, input fixture, observed outcomes, and summary.
+- `INTERVIEW_PREP.md` — project discussion and resume wording.
