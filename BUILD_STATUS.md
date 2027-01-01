@@ -13,13 +13,13 @@ Recorded 2027-01-01 in the Manus cloud sandbox. Results below describe synthetic
 - **Live HTTP smoke tests:** 16/16 passed against the PostgreSQL-backed local API. Checked health 200; anonymous, invalid-token, and bad-password requests 401; operations-role audit access 403; public signup fixed to `OPERATIONS_USER` even when a `role=ADMIN` extra JSON field was sent; duplicate registration 409; weak password 400; valid login and bearer-protected listing 200; authenticated synthetic onboarding 200; matching application/audit rows in PostgreSQL; and successful audit persistence for an 85-character actor email.
 - **Secret hygiene:** final source scan found no high-confidence private-key, cloud-key, or GitHub-token patterns. The only database/JWT values are local example placeholders; test credentials and runtime signing keys are synthetic and were not committed.
 
-## Not verified or not implemented
+## Publication and remaining unverified scope
 
-- **GitHub Actions:** workflow is configured for push, pull request, and manual dispatch, with backend coverage and scenario artifacts. Remote workflow status is not yet verified.
+- **GitHub Actions:** push-triggered run [53087972673](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53087972673) passed both backend and frontend jobs for commit `71a87552c23504bd8882f05d4276edb10623c3c7`. GitHub attached maintenance annotations because `checkout@v4`, `setup-node@v4`, `setup-java@v4`, and `upload-artifact@v4` use a deprecated Node.js 20 runtime; it also recommends migrating `setup-java` to v5.
 - **Docker/Compose:** unavailable in the execution environment; the Compose route was not run.
-- **Fresh clone:** not yet completed against the final pushed commit.
+- **Fresh clone:** cloned commit `71a87552c23504bd8882f05d4276edb10623c3c7` from GitHub into a new temporary directory. `mvn -B verify` passed with 516 tests, then `npm ci && npm run build` passed.
 - **Browser UI/screenshots:** Angular production compilation passed, but no browser automation, visual acceptance test, or screenshot capture ran.
-- **Git publication:** push to the authorized `main` branch remains pending.
+- **Git publication:** commit `71a87552c23504bd8882f05d4276edb10623c3c7` was pushed fast-forward-only to the authorized `main` branch. No history was rewritten.
 - **Windows:** commands are documented, but no Windows host was available to execute them.
 - **Redis:** local Redis answered `PONG`; the application does not currently use it.
 - **Terraform/AWS/SQS:** Terraform and AWS CLI are unavailable. No cloud account deployment, infrastructure apply, SQS adapter, external identity provider, or cloud-hosted environment was tested.
@@ -35,10 +35,11 @@ Recorded 2027-01-01 in the Manus cloud sandbox. Results below describe synthetic
 | Frontend production build | PASS |
 | Local PostgreSQL migration and API smoke tests | PASS |
 | Angular dependency audit clean | FAIL |
-| GitHub Actions remote run | NOT EXECUTED |
-| Fresh clone of final pushed SHA | NOT EXECUTED |
+| GitHub Actions backend and frontend run | PASS (with maintenance annotations) |
+| Fresh clone build/test of published SHA | PASS |
+| Push to authorized repository `main` | PASS |
 | Docker/Compose runtime | BLOCKED (Docker unavailable) |
-| Browser/visual acceptance | NOT EXECUTED |
+| Browser/visual acceptance and screenshots | NOT EXECUTED |
 | Windows execution | NOT EXECUTED |
 | Redis integration | NOT APPLICABLE (not used by app) |
 | Terraform/AWS deployment | NOT EXECUTED |

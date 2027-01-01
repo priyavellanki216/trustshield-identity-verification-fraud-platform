@@ -24,7 +24,7 @@ All applicant information used in this implementation is synthetic. Identity che
 
 ## Infrastructure and delivery limits
 
-The workflow config runs Maven verification and Angular production compilation on GitHub Actions and uploads backend test/coverage/scenario evidence. Its remote status remains unverified until a push is made and the run is inspected. Docker Compose was not exercised. Redis is installed locally but unused. Terraform, AWS CLI, SQS integration, and cloud deployment were not run or completed. No runtime performance benchmark or browser screenshot was produced.
+The push-triggered GitHub Actions run [53087972673](https://github.com/priyavellanki216/trustshield-identity-verification-fraud-platform/actions/runs/53087972673) passed its backend and frontend jobs and uploaded backend test/coverage/scenario evidence. A fresh GitHub clone of commit `71a87552c23504bd8882f05d4276edb10623c3c7` also passed `mvn -B verify` (516 tests) and `npm ci && npm run build`. GitHub attached maintenance annotations for actions using the deprecated Node.js 20 runtime and recommends `setup-java@v5`; the run still passed. Docker Compose was not exercised. Redis is installed locally but unused. Terraform, AWS CLI, SQS integration, and cloud deployment were not run or completed. No runtime performance benchmark or browser screenshot was produced.
 
 ## Prioritized remaining work
 
@@ -34,7 +34,7 @@ The workflow config runs Maven verification and Angular production compilation o
 4. Add object-level authorization and immutable, access-controlled audit retention before any multi-tenant or real-data use.
 5. Replace simulated checks with a sandboxed external-provider adapter and documented consent/error handling only when credentials and contracts are authorized.
 6. Implement asynchronous event processing with idempotency and retry/dead-letter behavior; do not claim a working queue until tested.
-7. Run Docker Compose, browser acceptance, a fresh clone of the final commit, and GitHub Actions; add Terraform/AWS only in an authorized test account.
+7. Run Docker Compose, browser acceptance, and Windows verification; add Terraform/AWS only in an authorized test account.
 8. Define a labeled synthetic validation design and performance workload before reporting model metrics or throughput.
 
 ## Artifact index
